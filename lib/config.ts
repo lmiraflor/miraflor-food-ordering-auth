@@ -1,4 +1,3 @@
-
 export const CONFIG = {
   API_BASE_URL:
     process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -14,5 +13,11 @@ export const CONFIG = {
     LOGIN: "/login",
     REGISTER: "/register",
     DASHBOARD: "/dashboard",
+  },
+
+  ENDPOINTS: {
+    LOGIN: "/auth/login",
+    REGISTER: "/auth/register",
+    FOOD_ITEMS: "/food-item",
   },
 } as const;
