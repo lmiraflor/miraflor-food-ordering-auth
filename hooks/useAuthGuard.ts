@@ -1,29 +1,44 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { isAuthenticated } from "@/lib/auth";
+import { isAuthenticated, getUserRole } from "@/lib/auth";
 import { CONFIG } from "@/lib/config";
 
 interface AuthGuardOptions {
   requireAuth?: boolean;
+  allowedRole?: "admin" | "customer";
 }
 
-export function useAuthGuard({ requireAuth = true }: AuthGuardOptions = {}) {
+export function useAuthGuard({
+  requireAuth = true,
+  allowedRole,
+}: AuthGuardOptions = {}) {
   const router = useRouter();
   const [isChecking, setIsChecking] = useState(true);
 
   useEffect(() => {
-    const userIsAuth = isAuthenticated();
+    const authenticated = isAuthenticated();
+    const role = getUserRole();
 
-    if (requireAuth && !userIsAuth) {
+    if (requireAuth && !authenticated) {
       router.replace(CONFIG.ROUTES.LOGIN);
-    } else if (!requireAuth && userIsAuth) {
-      router.replace(CONFIG.ROUTES.DASHBOARD);
-    } else {
-      setIsChecking(false);
+      return;
     }
-  }, [requireAuth, router]);
+
+    if (!requireAuth && authenticated) {
+      router.replace(role === "admin" ? "/dashboard" : "/customer");
+      return;
+    }
+
+    if (requireAuth && allowedRole && role !== allowedRole) {
+      router.replace(role === "admin" ? "/dashboard" : "/customer");
+      return;
+    }
+
+    setIsChecking(false);
+  }, [requireAuth, allowedRole, router]);
 
   return { isChecking };
 }
